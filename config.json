@@ -1,0 +1,29 @@
+{
+  "ports": {
+    "frontend": 3002,
+    "backend": 8001
+  },
+  "phase": 1,
+  "description": "USD/JPY Tracker - Minimal Foundation",
+  "features": {
+    "phase1": {
+      "staticDisplay": true,
+      "wakeLock": true,
+      "docker": true,
+      "testing": true
+    },
+    "phase2": {
+      "apiIntegration": false,
+      "backend": false
+    },
+    "phase3": {
+      "graphs": false
+    },
+    "phase4": {
+      "timeframes": false
+    },
+    "phase5": {
+      "statistics": false
+    }
+  }
+}

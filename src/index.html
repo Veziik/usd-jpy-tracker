@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="USD to JPY Exchange Rate Tracker">
+    <title>USD/JPY Tracker</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <main class="container">
+        <h1 class="title">USD/JPY Exchange Rate</h1>
+        <div class="rate-display" aria-live="polite">
+            <span class="currency">1 USD</span>
+            <span class="equals">=</span>
+            <span class="value">150.25 JPY</span>
+        </div>
+        <div class="status" id="wake-lock-status" aria-live="polite">
+            Screen wake-lock: <span id="status-text">Inactive</span>
+        </div>
+    </main>
+    <script src="wake-lock.js"></script>
+</body>
+</html>

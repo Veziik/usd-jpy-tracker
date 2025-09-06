@@ -1,0 +1,207 @@
+name: Docker Integration Tests
+
+on:
+  push:
+    branches: [ main, develop ]
+    paths:
+      - 'docker/**'
+      - 'Dockerfile'
+      - 'docker-compose.yml'
+      - 'src/**'
+      - 'tests/integration/docker*'
+      - '.github/workflows/docker-tests.yml'
+  pull_request:
+    branches: [ main, develop ]
+    paths:
+      - 'docker/**'
+      - 'Dockerfile'
+      - 'docker-compose.yml'
+      - 'src/**'
+      - 'tests/integration/docker*'
+      - '.github/workflows/docker-tests.yml'
+
+jobs:
+  docker-tests:
+    runs-on: ubuntu-latest
+    
+    strategy:
+      matrix:
+        node-version: [18, 20]
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Node.js ${{ matrix.node-version }}
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ matrix.node-version }}
+        cache: 'npm'
+
+    - name: Install dependencies
+      run: npm ci
+
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
+
+    - name: Check Docker version
+      run: |
+        docker --version
+        docker-compose --version
+
+    - name: Build Docker image
+      run: |
+        docker build -f docker/Dockerfile -t usd-jpy-tracker:ci .
+
+    - name: Run Docker tests
+      run: npm run test:docker:verbose
+      env:
+        CI: true
+        NODE_ENV: test
+
+    - name: Check Docker image security
+      uses: anchore/scan-action@v3
+      if: matrix.node-version == 20  # Run security scan only once
+      with:
+        image: "usd-jpy-tracker:ci"
+        fail-build: false
+        severity-cutoff: high
+
+    - name: Test Docker Compose
+      run: |
+        # Test docker-compose build and startup
+        docker-compose -f docker-compose.yml build
+        docker-compose -f docker-compose.yml up -d
+        
+        # Wait for service to be ready
+        timeout 30 bash -c 'until curl -f http://localhost:8080; do sleep 1; done'
+        
+        # Basic health check
+        curl -f http://localhost:8080 || exit 1
+        
+        # Check logs
+        docker-compose logs
+        
+        # Cleanup
+        docker-compose down
+
+    - name: Test container startup time
+      run: |
+        echo "Testing container startup performance..."
+        
+        # Measure startup time
+        start_time=$(date +%s)
+        container_id=$(docker run -d -p 19080:80 usd-jpy-tracker:ci)
+        
+        # Wait for container to be ready
+        timeout 30 bash -c 'until curl -f http://localhost:19080; do sleep 0.5; done'
+        
+        end_time=$(date +%s)
+        startup_time=$((end_time - start_time))
+        
+        echo "Container startup time: ${startup_time} seconds"
+        
+        # Startup should be under 10 seconds
+        if [ $startup_time -gt 10 ]; then
+          echo "WARNING: Container startup took longer than expected"
+        fi
+        
+        # Test basic functionality
+        response=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:19080)
+        if [ "$response" != "200" ]; then
+          echo "ERROR: Container not responding correctly"
+          docker logs $container_id
+          exit 1
+        fi
+        
+        # Cleanup
+        docker stop $container_id
+        docker rm $container_id
+
+    - name: Test container resource usage
+      if: matrix.node-version == 20  # Run resource tests only once
+      run: |
+        echo "Testing container resource usage..."
+        
+        # Start container
+        container_id=$(docker run -d -p 19081:80 usd-jpy-tracker:ci)
+        
+        # Wait for container to be ready
+        timeout 30 bash -c 'until curl -f http://localhost:19081; do sleep 0.5; done'
+        
+        # Let it run for a few seconds
+        sleep 5
+        
+        # Check resource usage
+        stats=$(docker stats $container_id --no-stream --format "{{.CPUPerc}} {{.MemUsage}}")
+        echo "Container stats: $stats"
+        
+        # Extract CPU percentage (remove %)
+        cpu_percent=$(echo $stats | cut -d' ' -f1 | sed 's/%//')
+        
+        # Check if CPU usage is reasonable (should be low when idle)
+        if (( $(echo "$cpu_percent > 50" | bc -l) )); then
+          echo "WARNING: High CPU usage detected: $cpu_percent%"
+          docker logs $container_id
+        fi
+        
+        # Cleanup
+        docker stop $container_id
+        docker rm $container_id
+
+    - name: Test container with load
+      if: matrix.node-version == 20  # Run load tests only once
+      run: |
+        echo "Testing container under load..."
+        
+        # Start container
+        container_id=$(docker run -d -p 19082:80 usd-jpy-tracker:ci)
+        
+        # Wait for container to be ready
+        timeout 30 bash -c 'until curl -f http://localhost:19082; do sleep 0.5; done'
+        
+        # Generate some load
+        for i in {1..20}; do
+          curl -s http://localhost:19082 > /dev/null &
+        done
+        
+        # Wait for requests to complete
+        wait
+        
+        # Check if container is still responsive
+        response=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:19082)
+        if [ "$response" != "200" ]; then
+          echo "ERROR: Container not responsive after load test"
+          docker logs $container_id
+          exit 1
+        fi
+        
+        echo "Container handled load test successfully"
+        
+        # Cleanup
+        docker stop $container_id
+        docker rm $container_id
+
+    - name: Clean up Docker resources
+      if: always()
+      run: |
+        # Clean up any remaining containers
+        docker ps -aq --filter "ancestor=usd-jpy-tracker:ci" | xargs -r docker stop
+        docker ps -aq --filter "ancestor=usd-jpy-tracker:ci" | xargs -r docker rm
+        
+        # Clean up images
+        docker rmi usd-jpy-tracker:ci || true
+        
+        # Clean up dangling images
+        docker image prune -f
+
+    - name: Upload test results
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: docker-test-results-node-${{ matrix.node-version }}
+        path: |
+          coverage/
+          test-results/
+          docker-logs/
+        retention-days: 7
