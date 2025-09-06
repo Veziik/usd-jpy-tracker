@@ -9,15 +9,14 @@
  * - Performance optimizations
  */
 
-import { spawn, exec } from 'child_process';
-import { promisify } from 'util';
-import fs from 'fs/promises';
-import path from 'path';
-import fetch from 'node-fetch';
-import { fileURLToPath } from 'url';
+const { spawn, exec } = require('child_process');
+const { promisify } = require('util');
+const fs = require('fs').promises;
+const path = require('path');
+const fetch = require('node-fetch');
 
 const execAsync = promisify(exec);
-const __filename = fileURLToPath(import.meta.url);
+const __filename = __filename;
 const __dirname = path.dirname(__filename);
 const PROJECT_ROOT = path.resolve(__dirname, '../..');
 

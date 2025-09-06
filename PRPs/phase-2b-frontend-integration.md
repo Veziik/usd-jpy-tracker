@@ -1,5 +1,10 @@
 # USD/JPY Tracker - Phase 2b: Frontend API Integration PRP
 
+## Git Worktree
+**Location**: `/home/daniel/phase-2b/`
+**Branch**: `phase-2b-frontend-integration`
+**Command**: `cd /home/daniel/phase-2b`
+
 ## Project Overview
 **Goal**: Update Phase 1 frontend to consume live USD/JPY rates from Phase 2a API service.
 

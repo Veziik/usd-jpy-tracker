@@ -1,7 +1,7 @@
 class WakeLockManager {
     constructor() {
         this.wakeLock = null;
-        this.statusElement = document.getElementById('status-text');
+        this.statusElement = document.getElementById('wake-status-text');
         this.isSupported = Boolean(navigator && 'wakeLock' in navigator);
     }
 

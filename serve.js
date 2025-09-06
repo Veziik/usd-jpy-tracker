@@ -2,7 +2,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
-const PORT = 3002;
+const PORT = 8000;  // Changed to port 8000 for consistency
 const SRC_DIR = path.join(__dirname, 'src');
 
 const mimeTypes = {

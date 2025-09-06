@@ -1,5 +1,10 @@
 # USD/JPY Tracker - Phase 2a: Backend API Service PRP
 
+## Git Worktree
+**Location**: `/home/daniel/phase-2a/`
+**Branch**: `phase-2a-backend-api`
+**Command**: `cd /home/daniel/phase-2a`
+
 ## Project Overview
 **Goal**: Create minimal Node.js Express API service for USD/JPY exchange rate fetching on port 8001.
 

@@ -52,10 +52,66 @@ body {
     opacity: 0.7;
 }
 
+.status-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 2rem;
+    font-size: 0.875rem;
+    opacity: 0.8;
+}
+
+.api-status, .last-update, .wake-lock-status {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.status-success {
+    color: #10b981;
+}
+
+.status-warning {
+    color: #f59e0b;
+}
+
+.status-error {
+    color: #ef4444;
+}
+
+.rate-display .value {
+    transition: color 0.3s ease;
+}
+
+.rate-display .value:not(.loading) {
+    color: var(--accent-color);
+}
+
+.rate-display .loading {
+    color: #f59e0b;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
 @media (max-width: 768px) {
     .rate-display {
         font-size: 2rem;
         flex-direction: column;
         gap: 0.5rem;
+    }
+    
+    .status-container {
+        font-size: 0.75rem;
+        gap: 0.25rem;
+    }
+    
+    .api-status, .last-update, .wake-lock-status {
+        flex-direction: column;
+        gap: 0.25rem;
     }
 }

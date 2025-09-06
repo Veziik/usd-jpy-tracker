@@ -13,12 +13,22 @@
         <div class="rate-display" aria-live="polite">
             <span class="currency">1 USD</span>
             <span class="equals">=</span>
-            <span class="value">150.25 JPY</span>
+            <span class="value" id="rate-value">Loading...</span>
         </div>
-        <div class="status" id="wake-lock-status" aria-live="polite">
-            Screen wake-lock: <span id="status-text">Inactive</span>
+        <div class="status-container">
+            <div class="api-status" id="api-status" aria-live="polite">
+                Status: <span id="api-status-text">Connecting...</span>
+            </div>
+            <div class="last-update" id="last-update" aria-live="polite">
+                Last updated: <span id="update-time">Never</span>
+            </div>
+            <div class="wake-lock-status" id="wake-lock-status" aria-live="polite">
+                Screen wake-lock: <span id="wake-status-text">Inactive</span>
+            </div>
         </div>
     </main>
     <script src="wake-lock.js"></script>
+    <script src="rate-fetcher.js"></script>
+    <script src="app.js"></script>
 </body>
 </html>

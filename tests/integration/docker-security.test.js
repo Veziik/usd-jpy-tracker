@@ -5,11 +5,10 @@
  * Tests container hardening, security policies, and vulnerability assessments
  */
 
-import { execSync } from 'child_process';
-import { promisify } from 'util';
-import { exec } from 'child_process';
-import fetch from 'node-fetch';
-import DockerTestUtils from './docker-utils.js';
+const { execSync, exec } = require('child_process');
+const { promisify } = require('util');
+const fetch = require('node-fetch');
+const DockerTestUtils = require('./docker-utils.js');
 
 const execAsync = promisify(exec);
 

@@ -5,6 +5,8 @@
   "main": "src/index.js",
   "scripts": {
     "test:unit": "jest tests/unit/wake-lock.test.js --config jest.config.js --coverage --verbose",
+    "test:backend": "jest --config jest.simple.backend.config.js tests/unit/server.test.js tests/integration/api.test.js tests/contract/api-contract.test.js --verbose",
+    "test:backend:coverage": "jest --config jest.simple.backend.config.js tests/unit/server.test.js tests/integration/api.test.js tests/contract/api-contract.test.js --coverage --verbose",
     "test:browser": "playwright test tests/browser/ --config playwright.config.ts",
     "test:browser:headed": "playwright test tests/browser/ --config playwright.config.ts --headed",
     "test:browser:debug": "playwright test tests/browser/ --config playwright.config.ts --debug",
@@ -18,10 +20,14 @@
     "dev:docker": "docker-compose up --build"
   },
   "devDependencies": {
-    "jest": "^29.7.0",
-    "jest-environment-jsdom": "^29.7.0",
     "@playwright/test": "^1.41.0",
     "@types/node": "^20.10.0",
+    "axios": "^1.11.0",
+    "jest": "^29.7.0",
+    "jest-environment-jsdom": "^29.7.0",
+    "nock": "^13.5.6",
+    "node-fetch": "^3.3.2",
+    "supertest": "^6.3.4",
     "typescript": "^5.3.0"
   }
 }

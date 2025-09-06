@@ -15,22 +15,12 @@ module.exports = {
   
   // Test file patterns
   testMatch: [
-    '**/__tests__/**/*.(test|spec).js',
-    '**/*.(test|spec).js',
-    '**/*.unit.test.js',
-    '**/*.integration.test.js',
-    '**/*.a11y.test.js',
-    '**/*.performance.test.js',
-    '**/*.security.test.js',
-    '**/*.contract.test.js',
-    '**/*.smoke.test.js'
+    '**/tests/**/*.test.js',
+    '**/tests/**/*.spec.js'
   ],
   
   // Test environment setup
-  setupFilesAfterEnv: [
-    '<rootDir>/tests/setup/jest.setup.js',
-    '<rootDir>/tests/setup/custom-matchers.js'
-  ],
+  // setupFilesAfterEnv: [],
   
   // Coverage configuration - MANDATORY 100%
   collectCoverage: true,
